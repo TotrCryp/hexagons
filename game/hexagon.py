@@ -1,4 +1,5 @@
 from .utils import get_line_end
+from .enums import Color
 
 
 class Hexagon:
@@ -9,9 +10,18 @@ class Hexagon:
         self.border_width = border_width
         self.vertices = []
         self.set_vertices()
+        self.bounding_rect = None
+        self.owner = None
 
-    def draw(self, pygame, surface):
-        pygame.draw.polygon(surface, self.color, self.vertices, self.border_width)
+    def draw(self, pygame, surface, mark=False):
+        # if self.owner is None:
+        color = self.color if self.owner is None else self.owner.color.value
+        # else:
+        #     color = self.owner.color
+        if mark:
+            pygame.draw.polygon(surface, Color.GREEN.value, self.vertices, self.border_width)
+        else:
+            pygame.draw.polygon(surface, color, self.vertices, self.border_width)
 
     def set_vertices(self):
         angle = 270
@@ -34,3 +44,11 @@ class Hexagon:
             "right_up": get_line_end(self.central_point, 300, length)
         }
         return neighbors_central_points
+
+    def compute_bounding_rect(self, pygame):
+        xs = [v[0] for v in self.vertices]
+        ys = [v[1] for v in self.vertices]
+        left, top = min(xs), min(ys)
+        width = max(xs) - left
+        height = max(ys) - top
+        self.bounding_rect = pygame.Rect(left, top, width + 1, height + 1)
