@@ -9,19 +9,17 @@ class Hexagon:
         self.side_len = side_len
         self.border_width = border_width
         self.vertices = []
+        self.outer_vertices = []
         self.set_vertices()
         self.bounding_rect = None
         self.owner = None
 
     def draw(self, pygame, surface, mark=False):
-        # if self.owner is None:
-        color = self.color if self.owner is None else self.owner.color.value
-        # else:
-        #     color = self.owner.color
         if mark:
-            pygame.draw.polygon(surface, Color.GREEN.value, self.vertices, self.border_width)
+            pygame.draw.polygon(surface, Color.GREEN.value, self.outer_vertices, self.border_width)
         else:
-            pygame.draw.polygon(surface, color, self.vertices, self.border_width)
+            pygame.draw.polygon(surface, Color.BLACK.value, self.outer_vertices, self.border_width)
+        pygame.draw.polygon(surface, self.color, self.vertices, self.border_width)
 
     def set_vertices(self):
         angle = 270
@@ -32,6 +30,19 @@ class Hexagon:
             self.vertices.append(next_point)
             angle += 60
             start_point = next_point
+        # outer
+        angle = 270
+        start_point = get_line_end(self.central_point, angle, self.side_len*1.1)
+        angle = 30
+        for i in range(0, 6):
+            next_point = get_line_end(start_point, angle, self.side_len*1.1)
+            self.outer_vertices.append(next_point)
+            angle += 60
+            start_point = next_point
+
+    def set_owner(self, owner):
+        self.owner = owner
+        self.color = self.owner.color.value if self.owner else Color.WHITE.value
 
     def get_neighbors_central_points(self):
         length = self.side_len * 2
