@@ -9,6 +9,7 @@ from .placement import get_initial_placement
 from .enums import Color, State, PlayerType
 from .player import Player
 from .utils import point_in_polygon
+from .game_logic import territorial_dispute
 
 
 def get_hexagons_list(placement):
@@ -21,10 +22,6 @@ def get_hexagons_list(placement):
     else:
         hexagons_list = list(placement.values())[::-1]
     return hexagons_list
-
-
-def invert_player(current_player, player1, player2):
-    return player1 if current_player == player2 else player2
 
 
 def run_game():
@@ -53,6 +50,7 @@ def run_game():
     player2 = Player(PlayerType.MACHINE, Color.RED)
 
     current_player = player1
+    opponent_player = player2
 
     while True:
 
@@ -86,11 +84,10 @@ def run_game():
                         if not hexagon.bounding_rect.collidepoint(mouse_pos):
                             continue
                         if point_in_polygon(mouse_pos, hexagon.vertices):
-                            current_owner = hexagon.owner
-                            if not current_owner:
-                                hexagon.owner = current_player
-                                hexagon.draw(pygame, main_surface)
-                                current_player = invert_player(current_player, player1, player2)
+                            new_owner = territorial_dispute(placement, current_player, opponent_player, hexagon)
+                            hexagon.set_owner(new_owner)
+                            hexagon.draw(pygame, main_surface)
+                            current_player, opponent_player = opponent_player, current_player
 
         pygame.display.update()
         clock.tick(FPS)
